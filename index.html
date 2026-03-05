@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Case Convert — Programming Case Converter</title>
+<meta name="description" content="Convert between camelCase, snake_case, PascalCase, kebab-case and 10+ other naming conventions.">
+<meta property="og:title" content="Case Convert — Programming Case Converter">
+<meta property="og:description" content="Convert between camelCase, snake_case, PascalCase, kebab-case and 10+ other naming conventions.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yurukusa.github.io/case-convert/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Case Convert — Programming Case Converter">
+<meta name="twitter:description" content="Convert between camelCase, snake_case, PascalCase, kebab-case and 10+ other naming conventions.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0d1117;--surface:#161b22;--border:#30363d;--text:#e6edf3;--text2:#8b949e;--accent:#58a6ff;--green:#3fb950;--red:#f85149;--yellow:#d29922}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+header{text-align:center;padding:2rem 1rem 1rem}
+header h1{font-size:1.75rem;font-weight:700;margin-bottom:.25rem}
+header p{color:var(--text2);font-size:.95rem}
+main{flex:1;max-width:1100px;width:100%;margin:0 auto;padding:0 1rem 2rem}
+.input-section{margin-bottom:1.5rem}
+.input-section label{display:block;font-weight:600;margin-bottom:.5rem;font-size:.9rem}
+.input-row{display:flex;gap:.5rem;align-items:flex-start}
+textarea{flex:1;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:.75rem;font-family:inherit;font-size:.95rem;resize:vertical;min-height:80px}
+textarea:focus{outline:none;border-color:var(--accent)}
+.controls{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem;align-items:center}
+button{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:.45rem .9rem;border-radius:6px;cursor:pointer;font-size:.85rem;transition:border-color .15s,background .15s}
+button:hover{border-color:var(--accent);background:#1c2333}
+.btn-accent{background:var(--accent);color:#0d1117;border-color:var(--accent);font-weight:600}
+.btn-accent:hover{background:#79bbff;border-color:#79bbff}
+.detected{color:var(--text2);font-size:.85rem;margin-top:.5rem}
+.detected span{color:var(--accent);font-weight:600}
+.batch-toggle{font-size:.85rem;color:var(--text2);display:flex;align-items:center;gap:.35rem;cursor:pointer;user-select:none}
+.batch-toggle input{accent-color:var(--accent)}
+.hints{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem}
+.hint{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:.35rem .65rem;font-size:.8rem;color:var(--text2)}
+.hint strong{color:var(--text);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.75rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.85rem;display:flex;flex-direction:column;gap:.4rem;transition:border-color .15s}
+.card:hover{border-color:var(--accent)}
+.card-label{font-size:.8rem;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.card-value{font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:.95rem;word-break:break-all;min-height:1.4em;color:var(--text);flex:1;white-space:pre-wrap}
+.card-bottom{display:flex;justify-content:flex-end}
+.copy-btn{font-size:.75rem;padding:.25rem .6rem;border-radius:4px}
+.copy-btn.copied{border-color:var(--green);color:var(--green)}
+.empty .card-value{color:var(--text2);font-style:italic}
+footer{text-align:center;padding:1.5rem 1rem;color:var(--text2);font-size:.85rem;border-top:1px solid var(--border);margin-top:auto}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.input-row{flex-direction:column}header h1{font-size:1.4rem}}
+</style>
+</head>
+<body>
+<header>
+<h1>Case Convert</h1>
+<p>Convert between camelCase, snake_case, PascalCase, kebab-case and 10+ other naming conventions</p>
+</header>
+<main>
+<div class="input-section">
+<label for="input">Input</label>
+<div class="input-row">
+<textarea id="input" placeholder="Type or paste a variable name, function name, or any text..." spellcheck="false">getUserName</textarea>
+</div>
+<div class="controls">
+<button class="btn-accent" id="sampleBtn">Sample</button>
+<button id="clearBtn">Clear</button>
+<label class="batch-toggle"><input type="checkbox" id="batchMode"> Batch mode (one per line)</label>
+</div>
+<div class="detected" id="detected"></div>
+</div>
+<div class="hints">
+<div class="hint"><strong>Python</strong> snake_case</div>
+<div class="hint"><strong>JavaScript</strong> camelCase</div>
+<div class="hint"><strong>CSS</strong> kebab-case</div>
+<div class="hint"><strong>Go</strong> PascalCase (exports)</div>
+<div class="hint"><strong>Rust</strong> snake_case</div>
+<div class="hint"><strong>C#</strong> PascalCase</div>
+<div class="hint"><strong>SQL</strong> SCREAMING_SNAKE</div>
+<div class="hint"><strong>URLs</strong> kebab-case</div>
+</div>
+<div class="grid" id="grid"></div>
+</main>
+<footer>
+<a href="https://yurukusa.github.io/dev-toolkit/">Dev Toolkit</a> — 78+ free browser-based developer tools
+</footer>
+<script>
+const CASES = [
+  { id:'camel',    label:'camelCase' },
+  { id:'pascal',   label:'PascalCase' },
+  { id:'snake',    label:'snake_case' },
+  { id:'screamSnake', label:'SCREAMING_SNAKE_CASE' },
+  { id:'kebab',    label:'kebab-case' },
+  { id:'screamKebab', label:'SCREAMING-KEBAB-CASE' },
+  { id:'dot',      label:'dot.case' },
+  { id:'path',     label:'path/case' },
+  { id:'train',    label:'Train-Case' },
+  { id:'flat',     label:'flatcase' },
+  { id:'upperFlat',label:'UPPERFLATCASE' },
+  { id:'title',    label:'Title Case' },
+  { id:'sentence', label:'Sentence case' },
+  { id:'no',       label:'no case' },
+];
+
+const SAMPLES = [
+  'getUserName','set_background_color','MAX_RETRY_COUNT','my-component-name',
+  'HttpResponse','border.bottom.width','src/utils/helpers','isAuthenticated',
+  'DATABASE_URL','createElement','parse_json_response','find-and-replace',
+  'toString','getAPIKey','XMLHttpRequest','innerHTML',
+];
+
+const input = document.getElementById('input');
+const grid = document.getElementById('grid');
+const detected = document.getElementById('detected');
+const batchMode = document.getElementById('batchMode');
+
+// Build cards
+CASES.forEach(c => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.id = 'card-' + c.id;
+  card.innerHTML = `<div class="card-label">${c.label}</div><div class="card-value" id="val-${c.id}"></div><div class="card-bottom"><button class="copy-btn" data-case="${c.id}">Copy</button></div>`;
+  grid.appendChild(card);
+});
+
+// Split input into words
+function tokenize(str) {
+  str = str.trim();
+  if (!str) return [];
+  // path/case
+  if (str.includes('/') && !str.includes(' ')) {
+    return str.split('/').flatMap(s => tokenize(s));
+  }
+  // dot.case
+  if (str.includes('.') && !str.includes(' ')) {
+    return str.split('.').flatMap(s => tokenize(s));
+  }
+  // kebab-case or SCREAMING-KEBAB
+  if (str.includes('-') && !str.includes(' ')) {
+    return str.split('-').map(w => w.toLowerCase()).filter(Boolean);
+  }
+  // snake_case or SCREAMING_SNAKE
+  if (str.includes('_') && !str.includes(' ')) {
+    return str.split('_').map(w => w.toLowerCase()).filter(Boolean);
+  }
+  // spaces
+  if (str.includes(' ')) {
+    return str.split(/\s+/).map(w => w.toLowerCase()).filter(Boolean);
+  }
+  // camelCase / PascalCase — split on boundaries
+  // Handle runs of uppercase like "XMLParser" → ["xml","parser"], "getAPIKey" → ["get","api","key"]
+  const words = [];
+  let buf = '';
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    const isUp = ch >= 'A' && ch <= 'Z';
+    const nextIsLow = i + 1 < str.length && str[i+1] >= 'a' && str[i+1] <= 'z';
+    const prevIsUp = i > 0 && str[i-1] >= 'A' && str[i-1] <= 'Z';
+    if (isUp && buf.length > 0) {
+      // Start new word if: transitioning from lower to upper, or end of uppercase run before lowercase
+      const bufLastIsUp = buf[buf.length-1] >= 'A' && buf[buf.length-1] <= 'Z';
+      if (!bufLastIsUp || (bufLastIsUp && nextIsLow)) {
+        words.push(buf.toLowerCase());
+        buf = '';
+      }
+    }
+    buf += ch;
+  }
+  if (buf) words.push(buf.toLowerCase());
+  return words.filter(Boolean);
+}
+
+function detectFormat(str) {
+  str = str.trim();
+  if (!str) return null;
+  if (str.includes('/')) return 'path/case';
+  if (str.includes('.') && !str.includes(' ')) return 'dot.case';
+  if (/^[A-Z][A-Z0-9]*[-][A-Z]/.test(str)) return 'SCREAMING-KEBAB-CASE';
+  if (str.includes('-') && !str.includes(' ')) return str === str.toLowerCase() ? 'kebab-case' : 'Train-Case';
+  if (/^[A-Z][A-Z0-9]*_[A-Z]/.test(str)) return 'SCREAMING_SNAKE_CASE';
+  if (str.includes('_') && !str.includes(' ')) return 'snake_case';
+  if (str.includes(' ')) {
+    if (str === str.toUpperCase()) return 'UPPERFLATCASE';
+    if (str === str.toLowerCase()) return 'no case';
+    if (str[0] === str[0].toUpperCase() && str.slice(1).includes(' ')) return 'Title Case';
+    return 'Sentence case';
+  }
+  if (str === str.toLowerCase()) return 'flatcase';
+  if (str === str.toUpperCase()) return 'UPPERFLATCASE';
+  if (str[0] >= 'A' && str[0] <= 'Z') return 'PascalCase';
+  return 'camelCase';
+}
+
+// Converters
+function toCamel(w)       { return w.length ? w[0] + w.slice(1).map(s=>s[0].toUpperCase()+s.slice(1)).join('') : ''; }
+function toPascal(w)      { return w.map(s=>s[0].toUpperCase()+s.slice(1)).join(''); }
+function toSnake(w)       { return w.join('_'); }
+function toScreamSnake(w) { return w.join('_').toUpperCase(); }
+function toKebab(w)       { return w.join('-'); }
+function toScreamKebab(w) { return w.join('-').toUpperCase(); }
+function toDot(w)         { return w.join('.'); }
+function toPath(w)        { return w.join('/'); }
+function toTrain(w)       { return w.map(s=>s[0].toUpperCase()+s.slice(1)).join('-'); }
+function toFlat(w)        { return w.join(''); }
+function toUpperFlat(w)   { return w.join('').toUpperCase(); }
+function toTitle(w)       { return w.map(s=>s[0].toUpperCase()+s.slice(1)).join(' '); }
+function toSentence(w)    { return w.length ? w[0][0].toUpperCase()+w[0].slice(1) + (w.length>1?' '+w.slice(1).join(' '):'') : ''; }
+function toNo(w)          { return w.join(' '); }
+
+const converters = {
+  camel: toCamel, pascal: toPascal, snake: toSnake, screamSnake: toScreamSnake,
+  kebab: toKebab, screamKebab: toScreamKebab, dot: toDot, path: toPath,
+  train: toTrain, flat: toFlat, upperFlat: toUpperFlat, title: toTitle,
+  sentence: toSentence, no: toNo,
+};
+
+function convertLine(line) {
+  const words = tokenize(line);
+  if (!words.length) return null;
+  const result = {};
+  for (const c of CASES) {
+    result[c.id] = converters[c.id](words);
+  }
+  return result;
+}
+
+function update() {
+  const raw = input.value;
+  const batch = batchMode.checked;
+  const lines = batch ? raw.split('\n').filter(l => l.trim()) : [raw.trim()];
+
+  if (!lines.length || (lines.length === 1 && !lines[0])) {
+    CASES.forEach(c => {
+      document.getElementById('val-' + c.id).textContent = '';
+      document.getElementById('card-' + c.id).classList.add('empty');
+    });
+    detected.innerHTML = '';
+    return;
+  }
+
+  // Detect format of first line
+  const fmt = detectFormat(lines[0]);
+  detected.innerHTML = fmt ? `Detected: <span>${fmt}</span>` : '';
+
+  const allResults = lines.map(convertLine).filter(Boolean);
+
+  CASES.forEach(c => {
+    const el = document.getElementById('val-' + c.id);
+    const card = document.getElementById('card-' + c.id);
+    if (allResults.length === 0) {
+      el.textContent = '';
+      card.classList.add('empty');
+    } else {
+      el.textContent = allResults.map(r => r[c.id]).join('\n');
+      card.classList.remove('empty');
+    }
+  });
+}
+
+// Copy buttons
+grid.addEventListener('click', e => {
+  const btn = e.target.closest('.copy-btn');
+  if (!btn) return;
+  const caseId = btn.dataset.case;
+  const val = document.getElementById('val-' + caseId).textContent;
+  if (!val) return;
+  navigator.clipboard.writeText(val).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1200);
+  });
+});
+
+// Sample button
+let sampleIdx = 0;
+document.getElementById('sampleBtn').addEventListener('click', () => {
+  if (batchMode.checked) {
+    // Batch: pick 5 random samples
+    const shuffled = [...SAMPLES].sort(() => Math.random() - 0.5);
+    input.value = shuffled.slice(0, 5).join('\n');
+  } else {
+    input.value = SAMPLES[sampleIdx % SAMPLES.length];
+    sampleIdx++;
+  }
+  update();
+});
+
+document.getElementById('clearBtn').addEventListener('click', () => {
+  input.value = '';
+  update();
+  input.focus();
+});
+
+batchMode.addEventListener('change', update);
+input.addEventListener('input', update);
+
+// Initial render
+update();
+</script>
+</body>
+</html>
